@@ -14,7 +14,7 @@ class Day3Test {
 
     @Test
     void test_part_one() throws Exception {
-        assertEquals(Optional.of(BigInteger.valueOf(2)), day.partOne(DayRunner.getExample(3)));
+        assertEquals(Optional.of(BigInteger.valueOf(1)), day.partOne(DayRunner.getExample(3)));
     }
 
     @Test

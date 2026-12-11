@@ -1,18 +1,13 @@
 package org.thermoweb.aoc.days;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.thermoweb.aoc.Day;
 import org.thermoweb.aoc.DaySolver;
-
-import static java.lang.Math.pow;
-import static java.lang.Math.sqrt;
 
 @DaySolver(3)
 public class Day3 implements Day {
@@ -26,7 +21,6 @@ public class Day3 implements Day {
             char[] columns = lines[i].toCharArray();
             List<Integer> trees = getAllTrees(columns);
             List<TreePair> allTreesPair = getAllTreesPair(trees);
-//            System.out.println(allTreesPair);
 
             for (TreePair pair : allTreesPair) {
                 int distance = pair.right - pair.left;
@@ -38,7 +32,6 @@ public class Day3 implements Day {
                 boolean hasTree2 = lineIndex < forest.length && forest[lineIndex][pair.right] == '#';
                 if (hasTree && hasTree2) {
                     squares++;
-//                    System.out.println("jai un carré !");
                 }
             }
         }
@@ -73,41 +66,25 @@ public class Day3 implements Day {
 
     @Override
     public Optional<BigInteger> partTwo(String input) {
-        // get trees coords
-        List<Tree> forest = getAllTreesCoord(input);
-//        System.out.println(forest);
-        // get all distances
-        Map<Tree, List<TreeDistance>> allDistances = getAllDistances(forest);
-        // distances égales
+        List<Tree> allTrees = getAllTreesCoord(input);
+        HashSet<Tree> forest = new HashSet<>(allTrees);
 
-        System.out.println(allDistances.entrySet().stream().findFirst());
-        // solve, easy !
+        long count = 0;
 
-        return Optional.empty();
-    }
-
-    private Map<Tree, List<TreeDistance>> getAllDistances(List<Tree> forest) {
-        Map<Tree, List<TreeDistance>> distances = new HashMap<>();
-
-        for (Tree tree : forest) {
-            List<TreeDistance> d = new ArrayList<>();
-            forest.subList(forest.indexOf(tree) + 1, forest.size())
-                    .forEach(
-                    t -> d.add(new TreeDistance(t, getDistance(tree, t)))
-            );
-            distances.put(tree, d);
+        for (Tree a : allTrees) {
+            for (Tree b : allTrees) {
+                // calcul vecteur
+                int dx = b.x - a.x;
+                int dy = b.y - a.y;
+                if (dx <= 0 || dy < 0) continue;
+                if (forest.contains(new Tree(a.x - dy, a.y + dx))
+                        && forest.contains(new Tree(b.x - dy, b.y + dx))) {
+                    count++;
+                }
+            }
         }
 
-        return distances;
-    }
-
-    double getDistance(Tree one, Tree two) {
-        // v[(x2-x1)²+(y2-y1)²]
-        return sqrt(pow(two.x - one.x, 2) + pow(two.y - one.y, 2));
-    }
-
-    record TreeDistance(Tree tree, Double distance) {
-
+        return Optional.of(BigInteger.valueOf(count));
     }
 
     private List<Tree> getAllTreesCoord(String input) {
